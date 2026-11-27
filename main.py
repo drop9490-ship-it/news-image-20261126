@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Copy the pre-rendered front page into the output directory.
+"""Salin halaman depan yang sudah di-render ke direktori output.
 
-The server runs only this file (Python 3, standard library only).
-It copies entry.png, which sits next to this file in the repository,
-to <output>/entry.png, where <output> is $MAKEFUN_OUTPUT_DIR
-(default /output). No rendering, no network, no clock, no randomness:
-the same bytes are written on every run.
+Server hanya menjalankan file ini (Python 3, standard library saja).
+File entry.png yang berada di samping main.py disalin ke
+<output>/entry.png, dengan <output> dari $MAKEFUN_OUTPUT_DIR
+(default /output). Tanpa rendering, tanpa network, tanpa jam,
+tanpa acak: byte yang ditulis sama di setiap run.
 """
 
 import os
 import shutil
 import sys
+from pathlib import Path
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    source = os.path.join(here, "entry.png")
-    if not os.path.isfile(source):
+    here = Path(__file__).resolve().parent
+    source = here / "entry.png"
+    if not source.is_file():
         raise SystemExit("entry.png missing next to main.py")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(source, target)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, out_dir / "entry.png")
     return 0
 
 
